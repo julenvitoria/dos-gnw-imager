@@ -37,6 +37,10 @@ Los mismos formatos que las herramientas de los cores
   1 MB, para que el juego tenga sitio para sus partidas.
 - Los nombres largos pasan a formato DOS 8.3 (`Fichero largo.dat` →
   `FICHER~1.DAT`); la página muestra todos los que ha cambiado.
+- **DosAT, juegos en CD**: si la carpeta o el `.zip` trae la imagen del CD
+  (`.iso`, o `.cue` + `.bin`), no se mete en el disco: va en la descarga junto
+  a él y el `.cfg` la monta como unidad D: (`[cd] image`). También se puede
+  escribir su nombre en «Disco de CD» y copiarla a mano a `/roms/dos/`.
 - **DosAT**: los archivos del juego van en la raíz del disco y un
   `AUTOEXEC.BAT` lo arranca, así que el `.dsk` funciona también sin su `.cfg`.
 - **DosXT**: un juego en disco duro va en su propia carpeta. Eliges desde

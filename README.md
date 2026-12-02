@@ -36,6 +36,10 @@ The same layouts as the cores' own tools
   plus 1 MB, so the game has room for its saves.
 - Long file names become DOS 8.3 names (`Fichero largo.dat` → `FICHER~1.DAT`);
   the page lists every name it changed.
+- **DosAT, CD games**: if the folder or `.zip` carries the CD image (`.iso`,
+  or `.cue` + `.bin`), it is not put in the disk: it goes in the download
+  beside it and the `.cfg` mounts it as drive D: (`[cd] image`). Its name can
+  also be typed in "CD disc" and the image copied to `/roms/dos/` by hand.
 - **DosAT**: the game's files are the root of the disk, and an `AUTOEXEC.BAT`
   starts it, so the `.dsk` also works without its `.cfg`.
 - **DosXT**: a hard-disk game goes in its own folder. You choose what your

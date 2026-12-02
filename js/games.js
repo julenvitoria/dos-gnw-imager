@@ -212,6 +212,7 @@ function dosatCfg(name, opts, runLines) {
   const L = HEADER(`/cores/dosat/${name}.cfg`);
   L.push("[cpu]", `cycles = ${opts.cycles || "max"}`, "");
   L.push("[dos]", `xms = ${opts.xms === false ? "false" : "true"}`, `ems = ${opts.ems ? "true" : "false"}`, "");
+  if (opts.cd) L.push("[cd]", `image = ${opts.cd}`, "");
   const snd = opts.sound || "both";
   if (snd !== "both") {
     L.push("[sblaster]");
@@ -262,6 +263,33 @@ function dosxtCfg(name, opts, kind, folder) {
 }
 
 // Load a flat file list (from a folder or a zip) as a game.
+// A CD image among a game's files: an .iso, or a .cue and the files its FILE
+// lines name (beside it). They do not go into the disk: the DosAT core reads
+// the image as drive D: ([cd] image in the .cfg), and a 700 MB .bin would
+// only make the disk huge. files: [{ path, dir, text? }] where `text` is a
+// .cue's contents. Returns { image, parts: [paths] } or null.
+export function findCd(files) {
+  const base = (p) => p.split("/").pop();
+  const parts = new Set();
+  let image = null;
+  for (const c of files) {
+    if (c.dir || !/\.cue$/i.test(c.path)) continue;
+    parts.add(c.path);
+    image ??= base(c.path);
+    const dir = c.path.slice(0, c.path.lastIndexOf("/") + 1).toLowerCase();
+    for (const m of (c.text || "").matchAll(/^\s*FILE\s+(?:"([^"]+)"|(\S+))/gim)) {
+      const want = dir + (m[1] || m[2]).split(/[\\/]/).pop().toLowerCase();
+      for (const f of files) if (!f.dir && f.path.toLowerCase() === want) parts.add(f.path);
+    }
+  }
+  for (const f of files) {
+    if (f.dir || !/\.iso$/i.test(f.path)) continue;
+    parts.add(f.path);
+    image ??= base(f.path);
+  }
+  return image ? { image, parts: [...parts] } : null;
+}
+
 export function loadGame(files, fallbackName) {
   const { root, top } = unwrap(buildTree(files));
   const name = cleanName(top || fallbackName);

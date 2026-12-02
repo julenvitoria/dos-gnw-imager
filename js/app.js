@@ -1,7 +1,7 @@
 // The page: tabs, language, reading a folder or a .zip, the form, downloads.
 import { LANGS, initialLang, saveLang, setLang, t, applyTexts, fmtSize } from "./i18n.js";
 import { readZip, writeZip, ZipError } from "./zip.js";
-import { loadGame, programs, prepare, build, CORES, keyNames, normKey, treeStats, xtGameDrive } from "./games.js";
+import { loadGame, programs, prepare, build, CORES, keyNames, normKey, treeStats, xtGameDrive, findCd } from "./games.js";
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -11,6 +11,7 @@ const state = {
   keys: {},                      // the game's keys: the same for both tabs
   console: loadConsole(),        // "mario" or "zelda": Zelda adds START and SELECT
   prep: null,
+  cd: [],                        // the CD image's files that came with the game: [{ name, file | data }]
 };
 
 // ------------------------------------------------------------ language
@@ -150,12 +151,18 @@ async function walkEntry(entry, prefix, out) {
 async function loadFromFiles(list, name) {
   status(t("loading"));
   try {
+    // A CD image is not read now (it can be 700 MB): only its .cue, to see
+    // which .bin it names. It is read on download, straight into the .zip.
+    for (const it of list) if (!it.dir && /\.cue$/i.test(it.path)) it.text = await it.file.text();
+    const cd = findCd(list);
+    const skip = new Set(cd ? cd.parts : []);
     const files = [];
     for (const it of list) {
       if (it.dir) { files.push({ path: it.path, dir: true }); continue; }
+      if (skip.has(it.path)) continue;
       files.push({ path: it.path, data: new Uint8Array(await it.file.arrayBuffer()), mtime: it.file.lastModified });
     }
-    setGame(files, name);
+    setGame(files, name, cd, list.filter((it) => skip.has(it.path)).map((it) => ({ name: it.path.split("/").pop(), file: it.file })));
   } catch (err) {
     status(String(err.message || err), true);
   }
@@ -164,16 +171,22 @@ async function loadFromFiles(list, name) {
 async function loadZip(file) {
   status(t("loading"));
   try {
-    const files = await readZip(await file.arrayBuffer(), (n, total) => status(`${t("loading")} ${n}/${total}`));
-    setGame(files, file.name.replace(/\.zip$/i, ""));
+    const all = await readZip(await file.arrayBuffer(), (n, total) => status(`${t("loading")} ${n}/${total}`));
+    for (const f of all) if (!f.dir && /\.cue$/i.test(f.path)) f.text = new TextDecoder().decode(f.data);
+    const cd = findCd(all);
+    const skip = new Set(cd ? cd.parts : []);
+    setGame(all.filter((f) => !skip.has(f.path)), file.name.replace(/\.zip$/i, ""), cd,
+            all.filter((f) => skip.has(f.path)).map((f) => ({ name: f.path.split("/").pop(), data: f.data })));
   } catch (err) {
     const why = err instanceof ZipError ? t(`err_${err.code}`) : String(err.message || err);
     status(t("err_zip", { why }), true);
   }
 }
 
-function setGame(files, fallbackName) {
+function setGame(files, fallbackName, cd = null, cdFiles = []) {
   if (!files.some((f) => !f.dir)) { status(t("err_empty"), true); return; }
+  state.cd = cdFiles;
+  $("o-cd").value = cd ? cd.image : "";
   const game = loadGame(files, fallbackName);
   if (!game.root.children.length) { status(t("err_empty"), true); return; }
   state.game = game;
@@ -300,6 +313,7 @@ function opts() {
     video: $("o-video").value,
     vram: $("o-vram").value,
     mouse: $("o-mouse").checked,
+    cd: state.core === "dosat" ? $("o-cd").value.trim() : "",
     keys: Object.fromEntries(Object.entries(state.keys).filter(([b, v]) =>
       normKey(state.core, v).ok && (state.console === "zelda" || !ZELDA_ONLY.includes(b)))),
   };
@@ -367,12 +381,20 @@ function refresh() {
   } else {
     lines.push(["│     └─ ", p.cfgName, "b"]);
   }
-  lines.push(["└─ roms/", ""], ["   └─ dos/", ""], ["      └─ ", p.imageName, "b"]);
+  lines.push(["└─ roms/", ""], ["   └─ dos/", ""]);
+  // The CD image goes beside the disk: in the download when it came with the
+  // game, yours to copy when its name was typed.
+  const cdName = o.cd;
+  const cdHere = cdName ? cdFiles(cdName) : [];
+  const cdLines = !cdName ? [] : cdHere.length ? cdHere.map((f) => [f.name, "b"]) : [[cdName, "m"]];
+  const rom = [[p.imageName, "b"], ...cdLines];
+  rom.forEach(([n, k], i) => lines.push([`      ${i === rom.length - 1 ? "└─" : "├─"} `, n, k]));
   for (const [pre, name, kind] of lines) {
     tree.append(document.createTextNode(pre));
     if (name) { const el = document.createElement(kind === "b" ? "b" : "i"); el.textContent = name; tree.append(el); }
     tree.append(document.createTextNode("\n"));
   }
+  if (cdName && cdName.length > 63) status(t("cd_long"), true);
   $("dl-image").textContent = `${t("dl_image")}: ${p.imageName}`;
   $("dl-cfg").textContent = p.cfgName;
   if (!$("status").classList.contains("is-error")) status("");
@@ -431,11 +453,21 @@ async function withBuild(fn) {
   }
 }
 
+// The CD files the .cfg names that came with the game: the image itself and,
+// for a .cue, everything else that came with it (its .bin).
+function cdFiles(name) {
+  if (!state.cd.some((f) => f.name.toLowerCase() === name.toLowerCase())) return [];
+  return state.cd;
+}
+
 const cfgBytes = (text) => new TextEncoder().encode(text.replace(/\r?\n/g, "\r\n"));
-$("dl-zip").addEventListener("click", () => withBuild(({ image, cfgText }) => {
+$("dl-zip").addEventListener("click", () => withBuild(async ({ image, cfgText }) => {
   const p = state.prep;
-  save(writeZip([{ path: p.paths.image, data: image.bytes }, { path: p.paths.cfg, data: cfgBytes(cfgText) }]),
-       `${p.name}-${state.core}.zip`);
+  const files = [{ path: p.paths.image, data: image.bytes }, { path: p.paths.cfg, data: cfgBytes(cfgText) }];
+  const dir = p.paths.image.slice(0, p.paths.image.lastIndexOf("/") + 1);
+  for (const f of state.core === "dosat" ? cdFiles(opts().cd) : [])
+    files.push({ path: dir + f.name, data: f.data || new Uint8Array(await f.file.arrayBuffer()) });
+  save(writeZip(files), `${p.name}-${state.core}.zip`);
 }));
 $("dl-image").addEventListener("click", () => withBuild(({ image }) => save(new Blob([image.bytes]), state.prep.imageName)));
 $("dl-cfg").addEventListener("click", () => {
