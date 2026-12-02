@@ -40,6 +40,11 @@ The same layouts as the cores' own tools
   or `.cue` + `.bin`), it is not put in the disk: it goes in the download
   beside it and the `.cfg` mounts it as drive D: (`[cd] image`). Its name can
   also be typed in "CD disc" and the image copied to `/roms/dos/` by hand.
+- **DosAT, install from CD**: the "Install from CD" button opens a DOSBox
+  ([js-dos](https://js-dos.com), GPL-2.0, downloaded only when used) with the
+  CD image as D: and an empty C:. Run the game's installer, press "Done" and
+  whatever is in C: becomes the disk, with the CD image beside it as D:. The
+  whole image is loaded into the browser's memory.
 - **DosAT**: the game's files are the root of the disk, and an `AUTOEXEC.BAT`
   starts it, so the `.dsk` also works without its `.cfg`.
 - **DosXT**: a hard-disk game goes in its own folder. You choose what your

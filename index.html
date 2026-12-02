@@ -71,6 +71,18 @@
       </div>
     </section>
 
+    <!-- Install from CD: DOSBox in the page (js/cdinstall.js) -->
+    <section class="card" id="s-cdinst" hidden>
+      <h2 data-i18n="cd_inst_title"></h2>
+      <p class="muted small" data-i18n="cd_inst_help"></p>
+      <div id="dos" class="dosbox"></div>
+      <div class="drop__buttons">
+        <button class="btn" id="cd-done" type="button" data-i18n="cd_done"></button>
+        <button class="btn btn--ghost" id="cd-cancel" type="button" data-i18n="cd_cancel"></button>
+      </div>
+      <p class="status" id="cd-status" role="status" hidden></p>
+    </section>
+
     <!-- 1. Game -->
     <section class="card" id="s-game">
       <h2><span class="num">1</span><span data-i18n="step_game"></span></h2>
@@ -82,9 +94,13 @@
           <span class="muted" data-i18n="drop_or"></span>
           <button class="btn" id="pick-zip" type="button" data-i18n="pick_zip"></button>
         </div>
+        <div class="drop__buttons" data-only="dosat">
+          <button class="btn btn--ghost" id="pick-cd" type="button" data-i18n="pick_cd"></button>
+        </div>
         <p class="muted small" data-i18n="privacy"></p>
         <input type="file" id="in-folder" webkitdirectory directory multiple hidden>
         <input type="file" id="in-zip" accept=".zip,application/zip" hidden>
+        <input type="file" id="in-cd" accept=".iso,.cue,.bin" multiple hidden>
       </div>
       <div class="loaded" id="loaded" hidden>
         <div class="loaded__head">

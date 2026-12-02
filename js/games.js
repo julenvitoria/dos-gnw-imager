@@ -290,8 +290,10 @@ export function findCd(files) {
   return image ? { image, parts: [...parts] } : null;
 }
 
-export function loadGame(files, fallbackName) {
-  const { root, top } = unwrap(buildTree(files));
+// keepRoot: the files ARE a C: drive (Install from CD) -- the installer chose
+// the folders and the game's own config may name them, so nothing is unwrapped.
+export function loadGame(files, fallbackName, keepRoot = false) {
+  const { root, top } = keepRoot ? { root: buildTree(files), top: null } : unwrap(buildTree(files));
   const name = cleanName(top || fallbackName);
   assignNames(root);
   return { root, top, name };

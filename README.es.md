@@ -41,6 +41,11 @@ Los mismos formatos que las herramientas de los cores
   (`.iso`, o `.cue` + `.bin`), no se mete en el disco: va en la descarga junto
   a él y el `.cfg` la monta como unidad D: (`[cd] image`). También se puede
   escribir su nombre en «Disco de CD» y copiarla a mano a `/roms/dos/`.
+- **DosAT, instalar desde CD**: el botón «Instalar desde CD» abre un DOSBox
+  ([js-dos](https://js-dos.com), GPL-2.0, que se descarga solo al usarlo) con
+  la imagen del CD como D: y C: vacía. Ejecutas el instalador del juego, pulsas
+  «Terminado» y lo que haya en C: se convierte en el disco, con la imagen del
+  CD a su lado como D:. La imagen entera se carga en la memoria del navegador.
 - **DosAT**: los archivos del juego van en la raíz del disco y un
   `AUTOEXEC.BAT` lo arranca, así que el `.dsk` funciona también sin su `.cfg`.
 - **DosXT**: un juego en disco duro va en su propia carpeta. Eliges desde

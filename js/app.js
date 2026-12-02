@@ -1,6 +1,7 @@
 // The page: tabs, language, reading a folder or a .zip, the form, downloads.
 import { LANGS, initialLang, saveLang, setLang, t, applyTexts, fmtSize } from "./i18n.js";
 import { readZip, writeZip, ZipError } from "./zip.js";
+import { cdEntries, startInstall } from "./cdinstall.js";
 import { loadGame, programs, prepare, build, CORES, keyNames, normKey, treeStats, xtGameDrive, findCd } from "./games.js";
 
 const $ = (id) => document.getElementById(id);
@@ -183,11 +184,11 @@ async function loadZip(file) {
   }
 }
 
-function setGame(files, fallbackName, cd = null, cdFiles = []) {
+function setGame(files, fallbackName, cd = null, cdFiles = [], keepRoot = false) {
   if (!files.some((f) => !f.dir)) { status(t("err_empty"), true); return; }
   state.cd = cdFiles;
   $("o-cd").value = cd ? cd.image : "";
-  const game = loadGame(files, fallbackName);
+  const game = loadGame(files, fallbackName, keepRoot);
   if (!game.root.children.length) { status(t("err_empty"), true); return; }
   state.game = game;
   state.progs = programs(game.root, game.name);
@@ -204,6 +205,49 @@ function setGame(files, fallbackName, cd = null, cdFiles = []) {
   fillLayouts();
   refresh();
 }
+
+// ------------------------------------------------------------ install from CD
+let install = null, installCd = null;
+function cdStatus(msg, err) {
+  const s = $("cd-status");
+  s.hidden = !msg;
+  s.textContent = msg || "";
+  s.classList.toggle("is-error", !!err);
+}
+$("pick-cd").addEventListener("click", () => $("in-cd").click());
+$("in-cd").addEventListener("change", async (e) => {
+  const files = [...e.target.files];
+  e.target.value = "";
+  if (!files.length) return;
+  $("s-game").hidden = true;
+  $("s-cdinst").hidden = false;
+  cdStatus(t("cd_inst_loading"));
+  try {
+    const cd = await cdEntries(files);
+    installCd = { image: cd.image, files: files.map((f) => ({ name: f.name, file: f })) };
+    install = await startInstall($("dos"), cd);
+    cdStatus("");
+  } catch (err) {
+    cdStatus(err.code ? t(err.code, { name: err.message }) : t("cd_inst_fail", { why: String(err.message || err) }), true);
+  }
+});
+async function endInstall(keep) {
+  let files = [];
+  if (install && keep) {
+    cdStatus(t("loading"));
+    try { files = await install.read(); } catch (err) { cdStatus(String(err.message || err), true); return; }
+    if (!files.some((f) => !f.dir)) { cdStatus(t("cd_inst_empty"), true); return; }
+  }
+  if (install) await install.stop();
+  install = null;
+  $("s-cdinst").hidden = true;
+  $("s-game").hidden = false;
+  cdStatus("");
+  if (keep && files.length)
+    setGame(files, installCd.image.replace(/\.[^.]*$/, ""), { image: installCd.image }, installCd.files, true);
+}
+$("cd-done").addEventListener("click", () => endInstall(true));
+$("cd-cancel").addEventListener("click", () => endInstall(false));
 
 function resetGame() {
   state.game = null;
