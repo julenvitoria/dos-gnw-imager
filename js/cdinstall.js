@@ -57,6 +57,20 @@ export async function cdEntries(files) {
   throw Object.assign(new Error("no image"), { code: "cd_no_image" });
 }
 
+// What an installer set up for the PC it ran on, changed to what the console
+// has. LucasArts' iMUSE setup (Dark Forces) picks FM4.MDR, the OPL3 driver,
+// for any Sound Blaster 16 -- and the DosAT core's FM chip is an OPL2, so the
+// music would come out wrong: FM2.MDR is the OPL2 driver. IMUSE.INI starts
+// with the music driver's name in a 14-byte field.
+function fixup(name, data) {
+  if (name.toUpperCase() === "IMUSE.INI" && data.length > 14
+      && new TextDecoder().decode(data.subarray(0, 8)) === "FM4.MDR\0") {
+    data = new Uint8Array(data);
+    data.set(new TextEncoder().encode("FM2.MDR"), 0);
+  }
+  return data;
+}
+
 // Start DOSBox in `el`. Resolves to { read(), stop() } once it is running.
 export async function startInstall(el, cd) {
   await loadJsDos();
@@ -64,6 +78,12 @@ export async function startInstall(el, cd) {
     "[sdl]", "autolock=false", "",
     "[dosbox]", "memsize=16", "",
     "[cpu]", "core=auto", "cputype=auto", "cycles=max", "",
+    // The console's sound hardware, so an installer that detects or sets up
+    // the sound card (iMUSE, SETSOUND...) writes what the DosAT core really
+    // has: SB16 at A220 I5 D1 H5, OPL2 FM, and no MPU-401 -- with one, Dark
+    // Forces' setup picks General MIDI and the console plays no music.
+    "[sblaster]", "sbtype=sb16", "sbbase=220", "irq=5", "dma=1", "hdma=5", "oplmode=opl2", "",
+    "[midi]", "mpu401=none", "",
     "[autoexec]", "@echo off", "mount c c", cd.mount, "d:", "dir /w", "",
   ].join("\n");
   // Directory entries first: js-dos's unzip does not create a missing parent.
@@ -100,7 +120,7 @@ export async function startInstall(el, cd) {
         for (const n of node.nodes) {
           const p = `${path}/${n.name}`, r = rel ? `${rel}/${n.name}` : n.name;
           if (n.nodes) { out.push({ path: r, dir: true, mtime: now }); await walk(n, p, r); }
-          else if (r !== MARK) out.push({ path: r, data: await ci.fsReadFile(p), mtime: now });
+          else if (r !== MARK) out.push({ path: r, data: fixup(n.name, await ci.fsReadFile(p)), mtime: now });
         }
       }
       if (c) await walk(c, "c", "");
