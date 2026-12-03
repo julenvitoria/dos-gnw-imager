@@ -17,8 +17,8 @@ Creador de imágenes de disco y `.cfg` en el navegador para los cores DosAT y Do
 
 Todo ocurre en tu navegador: los archivos del juego no se suben a ningún sitio.
 
-La pestaña **Herramientas** enlaza a [CoverStudio](https://sylverb.github.io/CoverStudio/?target=gw)
-(carátulas de ScreenScraper en el formato de la Game & Watch) y a las guías de los cores.
+La pestaña **Guías** enlaza a las guías de los cores y al [G&W Catalog](https://julenvitoria.github.io/gnw-catalog/)
+(más cores, homebrews y herramientas para la consola, CoverStudio entre ellas).
 
 Idiomas: inglés, español, francés, alemán, italiano, portugués (Portugal y
 Brasil), ruso,

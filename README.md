@@ -17,8 +17,8 @@ In-browser disk image and `.cfg` maker for the DosAT and DosXT Game & Watch core
 
 Everything happens in your browser: the game's files are not uploaded anywhere.
 
-The **Tools** tab links to [CoverStudio](https://sylverb.github.io/CoverStudio/?target=gw)
-(covers from ScreenScraper, in the Game & Watch format) and to the cores' guides.
+The **Guides** tab links to the cores' guides and to the [G&W Catalog](https://julenvitoria.github.io/gnw-catalog/)
+(more cores, homebrews and tools for the console, CoverStudio among them).
 
 Languages: English, Spanish, French, German, Italian, Portuguese (Portugal and
 Brazil), Russian, Chinese (Simplified and Traditional), Japanese and Korean. The page follows the browser's language and remembers a choice made
