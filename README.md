@@ -2,7 +2,8 @@
 
 *[Leer en español](README.es.md)*
 
-In-browser disk image and `.cfg` maker for the DosAT and DosXT Game & Watch cores.
+In-browser disk image and `.cfg` maker for the DosAT and DosXT Game & Watch cores, which
+also gets the files back out of a disk image.
 
 **Open it: <https://julenvitoria.github.io/dos-gnw-imager/>**
 
@@ -19,6 +20,12 @@ In-browser disk image and `.cfg` maker for the DosAT and DosXT Game & Watch core
    by editing the `.cfg` with any text editor.
 
 Everything happens in your browser: the game's files are not uploaded anywhere.
+
+The **Extract** tab does the opposite: drop a disk image (`.dsk`, `.img`, `.ima`…) and
+get a `.zip` with its files and folders, or take them straight to the DosAT or DosXT tab
+to make a new disk (to change the `.cfg`, or move a game to the other core). It reads
+FAT12, FAT16 and FAT32 floppies and hard disks, with partitions and long file names, like
+the ones this page, DOSBox or WinImage make.
 
 The **Guides** tab links to the cores' guides and to the [G&W Catalog](https://julenvitoria.github.io/gnw-catalog/)
 (more cores, homebrews and tools for the console, CoverStudio among them).
@@ -70,6 +77,6 @@ python3 -m http.server 8000
 Tests (need Node and mtools):
 
 ```
-test/run-tests.sh                 # disk images: round-trip through mtools + FAT check
+test/run-tests.sh                 # disk images: round-trip through mtools + FAT check, and reading them back (Extract)
 node test/browser.mjs             # the page in Chromium (needs Playwright and a server on :8765)
 ```

@@ -2,7 +2,8 @@
 
 *[Read in English](README.md)*
 
-Creador de imágenes de disco y `.cfg` en el navegador para los cores DosAT y DosXT de Game & Watch.
+Creador de imágenes de disco y `.cfg` en el navegador para los cores DosAT y DosXT de Game & Watch,
+que también saca los archivos de una imagen de disco.
 
 **Ábrelo: <https://julenvitoria.github.io/dos-gnw-imager/>**
 
@@ -19,6 +20,12 @@ Creador de imágenes de disco y `.cfg` en el navegador para los cores DosAT y Do
    tú, editando el `.cfg` con cualquier editor de texto.
 
 Todo ocurre en tu navegador: los archivos del juego no se suben a ningún sitio.
+
+La pestaña **Extraer** hace lo contrario: arrastra una imagen de disco (`.dsk`, `.img`,
+`.ima`…) y te devuelve un `.zip` con sus archivos y carpetas, o llévalos directamente a la
+pestaña DosAT o DosXT para crear un disco nuevo (para cambiar el `.cfg` o pasar un juego al
+otro core). Lee disquetes y discos duros FAT12, FAT16 y FAT32, con particiones y nombres
+largos, como los que crean esta página, DOSBox o WinImage.
 
 La pestaña **Guías** enlaza a las guías de los cores y al [G&W Catalog](https://julenvitoria.github.io/gnw-catalog/)
 (más cores, homebrews y herramientas para la consola, CoverStudio entre ellas).
@@ -71,6 +78,6 @@ python3 -m http.server 8000
 Pruebas (necesitan Node y mtools):
 
 ```
-test/run-tests.sh                 # imágenes: ida y vuelta con mtools + comprobación de la FAT
+test/run-tests.sh                 # imágenes: ida y vuelta con mtools + comprobación de la FAT, y su lectura (Extraer)
 node test/browser.mjs             # la página en Chromium (Playwright y un servidor en :8765)
 ```

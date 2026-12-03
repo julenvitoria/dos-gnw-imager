@@ -86,15 +86,20 @@ export async function readZip(buf, onProgress) {
   return out;
 }
 
-// Write a stored .zip. files: [{ path, data }] -> Blob.
+// Write a stored .zip. files: [{ path, data, mtime?, dir? }] -> Blob. A folder
+// (dir: true) is an entry of its own, so empty ones are kept; mtime (ms or a
+// Date) is the file's date, else now.
 export function writeZip(files) {
   const enc = new TextEncoder();
   const parts = [], central = [];
   let offset = 0;
-  const now = new Date();
-  const t = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
-  const d = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
-  for (const f of files) {
+  const empty = new Uint8Array(0);
+  for (const f0 of files) {
+    const f = f0.dir ? { ...f0, path: f0.path.replace(/\/?$/, "/"), data: empty } : f0;
+    let when = f.mtime != null ? new Date(f.mtime) : new Date();
+    if (isNaN(when) || when.getFullYear() < 1980) when = new Date(1980, 0, 1);
+    const t = (when.getHours() << 11) | (when.getMinutes() << 5) | (when.getSeconds() >> 1);
+    const d = ((when.getFullYear() - 1980) << 9) | ((when.getMonth() + 1) << 5) | when.getDate();
     const name = enc.encode(f.path);
     const crc = crc32(f.data);
     const lh = new DataView(new ArrayBuffer(30));
@@ -108,6 +113,7 @@ export function writeZip(files) {
     ch.setUint16(8, 0x800, true); ch.setUint16(10, 0, true); ch.setUint16(12, t, true); ch.setUint16(14, d, true);
     ch.setUint32(16, crc, true); ch.setUint32(20, f.data.length, true); ch.setUint32(24, f.data.length, true);
     ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+    if (f.dir) ch.setUint32(38, 0x10, true);         // (the DOS "folder" attribute)
     central.push(ch, name);
     offset += 30 + name.length + f.data.length;
   }

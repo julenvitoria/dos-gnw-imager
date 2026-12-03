@@ -31,6 +31,9 @@
     <button class="tab" role="tab" id="tab-dosxt" data-core="dosxt" aria-selected="false">
       <strong data-i18n="tab_dosxt">DosXT</strong><small data-i18n="tab_dosxt_sub"></small>
     </button>
+    <button class="tab" role="tab" id="tab-extract" data-core="extract" aria-selected="false">
+      <strong data-i18n="tab_extract"></strong><small data-i18n="tab_extract_sub"></small>
+    </button>
     <button class="tab" role="tab" id="tab-tools" data-core="tools" aria-selected="false">
       <strong data-i18n="tab_tools"></strong><small data-i18n="tab_tools_sub"></small>
     </button>
@@ -69,6 +72,42 @@
           <span class="tool__go" data-i18n="tool_open"></span>
         </a>
       </div>
+    </section>
+
+    <!-- Extract (js/fatread.js): a disk image in, its files out as a .zip -->
+    <section class="card" id="extract" hidden>
+      <h2 data-i18n="ex_title"></h2>
+      <div class="drop" id="ex-drop" tabindex="0">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 2v5h8V5H7Zm5 7-4 4h3v3h2v-3h3l-4-4Z"/></svg>
+        <p class="drop__title" data-i18n="ex_drop"></p>
+        <div class="drop__buttons">
+          <button class="btn" id="ex-pick" type="button" data-i18n="ex_pick"></button>
+        </div>
+        <p class="muted small" data-i18n="ex_help"></p>
+        <p class="muted small" data-i18n="privacy"></p>
+        <input type="file" id="ex-in" accept=".dsk,.img,.ima,.vfd,.flp,.hdd,.raw" hidden>
+      </div>
+      <div class="loaded" id="ex-loaded" hidden>
+        <div class="loaded__head">
+          <div>
+            <div class="loaded__title" id="ex-name"></div>
+            <div class="muted small" id="ex-info"></div>
+            <div class="muted small" id="ex-stats"></div>
+          </div>
+          <button class="btn btn--ghost" id="ex-other" type="button" data-i18n="ex_other"></button>
+        </div>
+        <details class="exlist">
+          <summary data-i18n="ex_list"></summary>
+          <ul id="ex-files"></ul>
+        </details>
+        <div class="drop__buttons ex-actions">
+          <button class="btn btn--primary" id="ex-zip" type="button" data-i18n="ex_download"></button>
+          <button class="btn btn--ghost" id="ex-dosat" type="button" data-i18n="ex_to_dosat"></button>
+          <button class="btn btn--ghost" id="ex-dosxt" type="button" data-i18n="ex_to_dosxt"></button>
+        </div>
+        <p class="muted small" data-i18n="ex_to_help"></p>
+      </div>
+      <p class="status" id="ex-status" role="status" hidden></p>
     </section>
 
     <!-- Install from CD: DOSBox in the page (js/cdinstall.js) -->

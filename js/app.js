@@ -1,12 +1,14 @@
 // The page: tabs, language, reading a folder or a .zip, the form, downloads.
 import { LANGS, initialLang, saveLang, setLang, t, applyTexts, fmtSize } from "./i18n.js";
 import { readZip, writeZip, ZipError } from "./zip.js";
+import { readDisk } from "./fatread.js";
 import { cdEntries, startInstall } from "./cdinstall.js";
 import { loadGame, programs, prepare, build, CORES, keyNames, normKey, treeStats, xtGameDrive, findCd } from "./games.js";
 
 const $ = (id) => document.getElementById(id);
 const state = {
   core: "dosat",                 // DosAT is the first tab and the default
+  tab: "dosat",                  // the tab shown: a core, "extract" or "tools"
   game: null,                    // { root, top, name }
   progs: [],
   keys: {},                      // the game's keys: the same for both tabs
@@ -56,7 +58,7 @@ for (const tab of document.querySelectorAll(".tab")) {
   tab.addEventListener("click", () => selectCore(tab.dataset.core));
   tab.addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      const order = ["dosat", "dosxt", "tools"];
+      const order = ["dosat", "dosxt", "extract", "tools"];
       const i = order.indexOf(tab.dataset.core) + (e.key === "ArrowRight" ? 1 : -1);
       const next = order[(i + order.length) % order.length];
       selectCore(next); $(`tab-${next}`).focus();
@@ -67,7 +69,7 @@ for (const tab of document.querySelectorAll(".tab")) {
 // retro-go menu (DosAT a 3.5" floppy, DosXT a 5.25" one, from each core's
 // src/assets/pad.png) or an open book (the guides tab, "tools" in the code). The
 // browser tab's icon follows.
-for (const k of ["dosxt", "tools"]) new Image().src = `img/logo-${k}.svg`;   // no flash on first switch
+for (const k of ["dosxt", "extract", "tools"]) new Image().src = `img/logo-${k}.svg`;   // no flash on first switch
 function showLogo(core) {
   const src = `img/logo-${core}.svg`;
   $("logo").src = src;
@@ -80,11 +82,14 @@ function selectCore(core) {
   showCoreLink(core);
   // The tools tab is a list of links: it hides the game and its steps and
   // keeps the core (and the loaded game) for when a core tab comes back.
-  const tools = core === "tools";
-  $("tools").hidden = !tools;
-  $("s-game").hidden = tools;
-  $("steps").hidden = tools || !state.game;
-  if (tools) return;
+  // So is the extract tab, which has its own drop zone.
+  state.tab = core;
+  const other = core === "tools" || core === "extract";
+  $("tools").hidden = core !== "tools";
+  $("extract").hidden = core !== "extract";
+  $("s-game").hidden = other;
+  $("steps").hidden = other || !state.game;
+  if (other) return;
   state.core = core;
   for (const el of document.querySelectorAll("[data-only]")) el.hidden = el.dataset.only !== core;
   fillLayouts();
@@ -116,10 +121,18 @@ for (const ev of ["dragenter", "dragover"]) drop.addEventListener(ev, (e) => { e
 for (const ev of ["dragleave", "drop"]) drop.addEventListener(ev, () => drop.classList.remove("is-over"));
 // Let a drop anywhere on the page work, but never let the browser open the file.
 window.addEventListener("dragover", (e) => e.preventDefault());
-window.addEventListener("drop", (e) => { e.preventDefault(); if (!drop.contains(e.target)) handleDrop(e); });
+window.addEventListener("drop", (e) => {
+  e.preventDefault();
+  if (drop.contains(e.target) || exDrop.contains(e.target)) return;
+  if (state.tab === "extract") return exHandleDrop(e);
+  if (state.tab !== "tools") handleDrop(e);
+});
 drop.addEventListener("drop", (e) => { e.preventDefault(); handleDrop(e); });
 
 async function handleDrop(e) {
+  // a disk image alone goes to the extract tab
+  const one = e.dataTransfer?.files?.length === 1 ? e.dataTransfer.files[0] : null;
+  if (one && DISK_EXT.test(one.name)) { selectCore("extract"); return loadDisk(one); }
   const items = [...(e.dataTransfer?.items || [])].map((i) => i.webkitGetAsEntry?.()).filter(Boolean);
   if (items.length === 1 && items[0].isFile && /\.zip$/i.test(items[0].name)) {
     return loadZip(await entryFile(items[0]));
@@ -204,6 +217,93 @@ function setGame(files, fallbackName, cd = null, cdFiles = [], keepRoot = false)
   $("game-stats").textContent = t("loaded_files", { files: st.files, size: fmtSize(st.bytes) });
   fillLayouts();
   refresh();
+}
+
+// ------------------------------------------------------------ extract
+// A disk image in, its files out: a .zip, or straight into a core's tab to
+// make a new disk from them.
+const DISK_EXT = /\.(dsk|img|ima|vfd|flp|hdd|raw)$/i;
+const exDrop = $("ex-drop");
+let extracted = null;
+function exStatus(msg, isError = false) {
+  const el = $("ex-status");
+  el.hidden = !msg;
+  el.textContent = msg || "";
+  el.classList.toggle("is-error", isError);
+}
+$("ex-pick").addEventListener("click", () => $("ex-in").click());
+exDrop.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === exDrop) $("ex-in").click(); });
+$("ex-in").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (f) loadDisk(f);
+});
+for (const ev of ["dragenter", "dragover"]) exDrop.addEventListener(ev, (e) => { e.preventDefault(); exDrop.classList.add("is-over"); });
+for (const ev of ["dragleave", "drop"]) exDrop.addEventListener(ev, () => exDrop.classList.remove("is-over"));
+exDrop.addEventListener("drop", (e) => { e.preventDefault(); exHandleDrop(e); });
+function exHandleDrop(e) {
+  const f = e.dataTransfer?.files?.[0];
+  if (f) loadDisk(f);
+}
+
+async function loadDisk(file) {
+  exStatus(t("loading"));
+  try {
+    const disk = readDisk(new Uint8Array(await file.arrayBuffer()));
+    if (!disk.files.some((f) => !f.dir)) { exStatus(t("err_empty"), true); return; }
+    extracted = { ...disk, name: file.name.replace(/\.[^.]*$/, "") || "disk" };
+    showDisk();
+  } catch (err) {
+    exStatus(err.code ? t(`err_${err.code}`) : String(err.message || err), true);
+  }
+}
+
+function showDisk() {
+  const d = extracted;
+  const files = d.files.filter((f) => !f.dir);
+  const bytes = files.reduce((n, f) => n + f.data.length, 0);
+  const v = d.volumes;
+  const kind = d.partitioned ? t("ex_hd") : v[0].bytes <= 2949120 ? t("ex_floppy") : t("ex_hd");
+  const parts = v.length > 1 ? ` · ${t("ex_parts", { n: v.length })}` : "";
+  const labels = v.map((x) => x.label).filter(Boolean);
+  $("ex-name").textContent = d.name;
+  $("ex-info").textContent = `${kind} · ${[...new Set(v.map((x) => `FAT${x.type}`))].join(" + ")} · ` +
+    fmtSize(v.reduce((n, x) => n + x.bytes, 0)) + parts + (labels.length ? ` · ${t("ex_label", { label: labels.join(", ") })}` : "");
+  $("ex-stats").textContent = t("ex_stats", { files: files.length, dirs: d.files.length - files.length, size: fmtSize(bytes) });
+  const ul = $("ex-files");
+  ul.textContent = "";
+  for (const f of [...d.files].sort((a, b) => a.path.localeCompare(b.path))) {
+    const li = document.createElement("li");
+    li.classList.toggle("is-dir", !!f.dir);
+    const a = document.createElement("span"), b = document.createElement("span");
+    a.textContent = f.dir ? `${f.path}/` : f.path;
+    b.textContent = f.dir ? "" : fmtSize(f.data.length);
+    li.append(a, b);
+    ul.append(li);
+  }
+  const warn = v.flatMap((x) => x.warnings);
+  exStatus(warn.length ? t("ex_warn", { list: warn.join(", ") }) : "", warn.length > 0);
+  exDrop.hidden = true;
+  $("ex-loaded").hidden = false;
+}
+
+$("ex-other").addEventListener("click", () => {
+  extracted = null;
+  exStatus("");
+  $("ex-loaded").hidden = true;
+  exDrop.hidden = false;
+  exDrop.focus();
+});
+$("ex-zip").addEventListener("click", () => {
+  if (extracted) save(writeZip(extracted.files), `${extracted.name}.zip`);
+});
+for (const core of ["dosat", "dosxt"]) {
+  $(`ex-${core}`).addEventListener("click", () => {
+    if (!extracted) return;
+    selectCore(core);
+    setGame(extracted.files.map((f) => ({ ...f })), extracted.name);
+    $("s-game").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 }
 
 // ------------------------------------------------------------ install from CD

@@ -90,4 +90,7 @@ if [ -f ../dosxt-retro-go-sd/tools/fat12.py ]; then
   python3 ../dosxt-retro-go-sd/tools/fat12.py ls "$W/small.img" >/dev/null && echo "ok   fat12.py reads small" || { echo "FAIL fat12.py ls small"; fail=1; }
 fi
 
+# 8. the Extract tab: reading images back (the page's and mtools' ones)
+node test/extract.mjs "$W/extract" || fail=1
+
 [ $fail = 0 ] && echo "ALL OK" || { echo "SOME TESTS FAILED"; exit 1; }

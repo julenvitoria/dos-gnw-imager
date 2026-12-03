@@ -3,13 +3,13 @@
 green rim, buttons in a row, GAME/TIME/PAUSE on the right) whose LCD-style
 screen shows each tab's picture.
 
-  python3 tools/make_logos.py      -> img/logo-dosat.svg, logo-dosxt.svg, logo-tools.svg
+  python3 tools/make_logos.py      -> img/logo-dosat.svg, logo-dosxt.svg, logo-extract.svg, logo-tools.svg
 
 The floppies are the cores' retro-go menu icons (src/assets/pad.png of
 DosAT, a 3.5" floppy, and DosXT, a 5.25" one), traced pixel by pixel into
 the path data below. No brand names or logos are drawn: the badge above the
-D-pad is a plain silver plate. The guides tab ("tools" in the code)
-shows an open book.
+D-pad is a plain silver plate. The extract tab shows files coming out of
+a tray (an arrow up), and the guides tab ("tools" in the code) an open book.
 """
 import os
 
@@ -36,6 +36,12 @@ def screen_art(kind):
         s = 19 / 27                                   # the floppies span ~27 of their 32 px
         return (f'<path transform="translate({CX - 16 * s:.2f} {CY - 16.3 * s:.2f}) scale({s:.4f})" '
                 f'fill="{LCD_FG}" shape-rendering="crispEdges" d="{FLOPPY[kind]}"/>')
+    if kind == "extract":
+        # a tray with an arrow coming up out of it (the extract tab)
+        return f"""<g transform="translate({CX} {CY + .4})" fill="{LCD_FG}">
+    <path d="M-9.5 1 V7.5 H9.5 V1 H6.5 V4.8 H-6.5 V1 Z"/>
+    <path d="M-1.6 3 V-2.6 H-5.2 L0 -8.6 L5.2 -2.6 H1.6 V3 Z"/>
+  </g>"""
     # an open book (the guides tab), LCD dark, its lines in the screen colour
     lines = " ".join(f"M{sx * 1.6} {y} C{sx * 3.6} {y - 1} {sx * 6} {y - 1.1} {sx * 8.2} {y - .6}"
                      for sx in (-1, 1) for y in (-4, -1.4, 1.2, 3.8))
@@ -105,7 +111,7 @@ def logo(kind, label):
 
 if __name__ == "__main__":
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "img")
-    for kind, label in (("dosat", "DosAT"), ("dosxt", "DosXT"), ("tools", "Guides")):
+    for kind, label in (("dosat", "DosAT"), ("dosxt", "DosXT"), ("extract", "Extract"), ("tools", "Guides")):
         with open(os.path.join(out, f"logo-{kind}.svg"), "w") as fh:
             fh.write(logo(kind, label))
-    print("img/logo-{dosat,dosxt,tools}.svg written")
+    print("img/logo-{dosat,dosxt,extract,tools}.svg written")
