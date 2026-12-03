@@ -75,6 +75,7 @@ export default {
   dl_image: "镜像",
   sd_layout: "SD 卡上的位置",
   cfg_preview: ".cfg 预览",
+  cfg_note: "这只是起点：每个游戏都不一样。请在主机上试玩，并编辑 .cfg 自行完成最终调整（CPU 速度、按键等）。",
   building: "正在生成镜像…",
   err_zip: "无法读取 .zip：{why}",
   err_NOT_ZIP: "不是 .zip 文件",

@@ -73,6 +73,7 @@ export default {
   dl_image: "Image",
   sd_layout: "Sur la carte SD",
   cfg_preview: "Aperçu du .cfg",
+  cfg_note: "C’est un point de départ : chaque jeu est différent. Essayez-le sur la console et faites vous-même le réglage final (vitesse du CPU, boutons…) en modifiant le .cfg.",
   building: "Création de l'image…",
   err_zip: "Impossible de lire le .zip : {why}",
   err_NOT_ZIP: "ce n'est pas un fichier .zip",

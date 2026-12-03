@@ -14,6 +14,9 @@ Creador de imágenes de disco y `.cfg` en el navegador para los cores DosAT y Do
    queda en `/roms/dos/` y el `.cfg` en `/cores/dosat/` o `/cores/dosxt/`.
    El core (`dosat.bin` / `dosxt.bin`) es un botón aparte que descarga su
    última release: va en `/cores/`, una sola vez.
+5. Prueba el juego en la consola. El `.cfg` es un punto de partida: cada juego
+   es distinto, así que el ajuste final (velocidad de CPU, botones…) lo haces
+   tú, editando el `.cfg` con cualquier editor de texto.
 
 Todo ocurre en tu navegador: los archivos del juego no se suben a ningún sitio.
 

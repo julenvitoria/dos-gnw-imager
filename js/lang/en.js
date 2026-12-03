@@ -94,6 +94,7 @@ export default {
   dl_cfg: ".cfg",
   sd_layout: "On the SD card",
   cfg_preview: ".cfg preview",
+  cfg_note: "This is a starting point: every game is different. Try it on the console and make the final adjustments yourself (CPU speed, buttons…) by editing the .cfg.",
   building: "Building the image…",
   err_zip: "Could not read the .zip: {why}",
   err_NOT_ZIP: "it is not a .zip file",

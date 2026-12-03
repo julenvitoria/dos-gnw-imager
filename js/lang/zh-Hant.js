@@ -76,6 +76,7 @@ export default {
   dl_image: "映像檔",
   sd_layout: "SD 卡上的位置",
   cfg_preview: ".cfg 預覽",
+  cfg_note: "這只是起點：每個遊戲都不一樣。請在主機上試玩，並編輯 .cfg 自行完成最終調整（CPU 速度、按鍵等）。",
   building: "正在建立映像檔…",
   err_zip: "無法讀取 .zip：{why}",
   err_NOT_ZIP: "不是 .zip 檔",

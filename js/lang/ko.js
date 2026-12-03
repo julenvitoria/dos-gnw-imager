@@ -75,6 +75,7 @@ export default {
   dl_image: "이미지",
   sd_layout: "SD 카드 위치",
   cfg_preview: ".cfg 미리 보기",
+  cfg_note: "이것은 시작점일 뿐입니다. 게임마다 다르므로 콘솔에서 실행해 보고 .cfg를 편집해 최종 조정(CPU 속도, 버튼 등)을 직접 하세요.",
   building: "이미지를 만드는 중…",
   err_zip: ".zip을 읽을 수 없습니다: {why}",
   err_NOT_ZIP: ".zip 파일이 아닙니다",

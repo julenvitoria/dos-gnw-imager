@@ -14,6 +14,9 @@ In-browser disk image and `.cfg` maker for the DosAT and DosXT Game & Watch core
    lands in `/roms/dos/` and the `.cfg` in `/cores/dosat/` or `/cores/dosxt/`.
    The core itself (`dosat.bin` / `dosxt.bin`) is a separate button that
    downloads its latest release: it goes in `/cores/`, once.
+5. Try the game on the console. The `.cfg` is a starting point: every game is
+   different, so the final adjustments (CPU speed, buttons…) are yours to make,
+   by editing the `.cfg` with any text editor.
 
 Everything happens in your browser: the game's files are not uploaded anywhere.
 
