@@ -12,7 +12,8 @@ also gets the files back out of a disk image.
 3. Check the program that starts the game, the options and the buttons
    (Mario or Zelda console).
 4. Download the `.zip` and unzip it at the root of the SD card: the disk image
-   lands in `/roms/dos/` and the `.cfg` in `/cores/dosat/` or `/cores/dosxt/`.
+   lands in `/roms/dos/` and the `.cfg` in `/cores/dosat/` or `/data/dos/dosxt/`
+   (DosXT's boot disk goes in `/bios/dosxt/`).
    The core itself (`dosat.bin` / `dosxt.bin`) is a separate button that
    downloads its latest release: it goes in `/cores/`, once.
 5. Try the game on the console. The `.cfg` is a starting point: every game is

@@ -517,13 +517,16 @@ function refresh() {
   }
   const tree = $("sd-tree");
   tree.textContent = "";
-  const sub = CORES[state.core].cfgDir.split("/")[1];
   // [prefix, name, kind]: kind "b" = in the download, "m" = yours to add once
-  const lines = [["/", ""], ["├─ cores/", ""], ["│  ├─ ", `${state.core}.bin`, "m"], [`│  └─ ${sub}/`, ""]];
+  const lines = [["/", ""]];
   if (state.core === "dosxt") {
-    lines.push(["│     ├─ ", p.cfgName, "b"], ["│     └─ ", `${$("o-boot").value || "!BOOT.img"}  (MS-DOS)`, "m"]);
+    // DosXT: the boot disk (your MS-DOS) in /bios/dosxt, like a BIOS; the .cfg in /data/dos/dosxt
+    lines.push(["├─ bios/", ""], ["│  └─ dosxt/", ""], ["│     └─ ", `${$("o-boot").value || "!BOOT.img"}  (MS-DOS)`, "m"],
+               ["├─ cores/", ""], ["│  └─ ", "dosxt.bin", "m"],
+               ["├─ data/", ""], ["│  └─ dos/", ""], ["│     └─ dosxt/", ""], ["│        └─ ", p.cfgName, "b"]);
   } else {
-    lines.push(["│     └─ ", p.cfgName, "b"]);
+    const sub = CORES[state.core].cfgDir.split("/")[1];
+    lines.push(["├─ cores/", ""], ["│  ├─ ", `${state.core}.bin`, "m"], [`│  └─ ${sub}/`, ""], ["│     └─ ", p.cfgName, "b"]);
   }
   lines.push(["└─ roms/", ""], ["   └─ dos/", ""]);
   // The CD image goes beside the disk: in the download when it came with the

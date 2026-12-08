@@ -68,7 +68,7 @@ export const CORES = {
                 time: "esc", start: "y", select: "n" },
   },
   dosxt: {
-    ext: "img", cfgDir: "cores/dosxt", romDir: "roms/dos",
+    ext: "img", cfgDir: "data/dos/dosxt", romDir: "roms/dos",
     // GAME stays on the on-screen keyboard, as in DosAT: not offered.
     buttons: ["up", "down", "left", "right", "a", "b", "time", "start", "select"],
     defaults: { up: "up", down: "down", left: "left", right: "right", a: "enter", b: "space",
@@ -241,7 +241,7 @@ export function xtGameDrive(bootType, kind) {
 }
 
 function dosxtCfg(name, opts, kind, folder) {
-  const L = HEADER(`/cores/dosxt/${name}.cfg`);
+  const L = HEADER(`/data/dos/dosxt/${name}.cfg`);
   const bootType = opts.bootType || "floppy";
   const boot = bootType === "none" ? "" : (opts.boot ?? "!BOOT.img").trim();
   if (boot) L.push(`boot   = ${boot}`);
