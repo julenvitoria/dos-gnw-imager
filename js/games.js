@@ -233,9 +233,9 @@ function dosatCfg(name, opts, runLines) {
 // The game's drive letter under DosXT (its docs/cfg): a boot floppy is A:,
 // so the game is B: (floppy) or C: (hard disk); a boot hard disk with DOS
 // is C:, so the game is A: or D:; with no boot image the game's own disk
-// boots and is A: or C:. FreeDOS (the boot floppy this page adds) is a boot floppy.
+// boots and is A: or C:. FreeDOS (the boot disk this page adds) is a hard disk with DOS.
 export function xtGameDrive(bootType, kind) {
-  if (bootType === "hd") return kind === "floppy" ? "a:" : "d:";
+  if (bootType === "hd" || bootType === "freedos") return kind === "floppy" ? "a:" : "d:";
   if (bootType === "none") return kind === "floppy" ? "a:" : "c:";
   return kind === "floppy" ? "b:" : "c:";
 }
