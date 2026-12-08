@@ -15,8 +15,9 @@ que también saca los archivos de una imagen de disco.
    queda en `/roms/dos/` y el `.cfg` en `/cores/dosat/` o `/data/dos/dosxt/`
    (el disco de arranque de DosXT va en `/bios/dosxt/`; con la opción FreeDOS,
    que es libre, la descarga ya lo trae).
-   El core (`dosat.bin` / `dosxt.bin`) es un botón aparte que descarga su
-   última release: va en `/cores/`, una sola vez.
+   El core es un botón aparte que descarga su última release, una sola vez:
+   `dosat.bin` va en `/cores/`; el de DosXT es `dosxt-freedos.zip`, que trae
+   el core, FreeDOS y las carpetas, y se descomprime en la raíz de la SD.
 5. Prueba el juego en la consola. El `.cfg` es un punto de partida: cada juego
    es distinto, así que el ajuste final (velocidad de CPU, botones…) lo haces
    tú, editando el `.cfg` con cualquier editor de texto.
