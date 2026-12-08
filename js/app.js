@@ -557,14 +557,17 @@ function refresh() {
 // download a GitHub release asset from another site, and a core in every
 // game's .zip would overwrite whatever core the card already has.)
 const CORE_REPO = { dosat: "DosAT-retro-go-sd", dosxt: "DosXT-retro-go-sd" };
+// what each release carries: DosAT its core; DosXT one .zip with the whole SD layout (the core,
+// the FreeDOS boot disk and the empty folders), to unzip at the root of the card
+const CORE_FILE = { dosat: "dosat.bin", dosxt: "dosxt-freedos.zip" };
 const coreVersion = {};
 function showCoreLink(core = state.core) {
   if (!CORE_REPO[core]) return;          // the tools tab: keep the last one
   const a = $("dl-core");
-  a.href = `https://github.com/julenvitoria/${CORE_REPO[core]}/releases/latest/download/${core}.bin`;
+  a.href = `https://github.com/julenvitoria/${CORE_REPO[core]}/releases/latest/download/${CORE_FILE[core]}`;
   a.textContent = coreVersion[core]
-    ? t("dl_core_ver", { file: `${core}.bin`, ver: coreVersion[core] })
-    : t("dl_core", { file: `${core}.bin` });
+    ? t("dl_core_ver", { file: CORE_FILE[core], ver: coreVersion[core] })
+    : t("dl_core", { file: CORE_FILE[core] });
 }
 // The version number is a nicety: GitHub's API answers pages from any site,
 // a few dozen times an hour per visitor. Without it the button just has no number.
