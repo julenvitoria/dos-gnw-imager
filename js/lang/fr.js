@@ -121,7 +121,7 @@ export default {
   boot_hd: "Un disque dur avec DOS (C:)",
   boot_none: "Rien : le jeu démarre seul",
   game_drive: "Le jeu sera sur {d}",
-  boot_help: "L'image de démarrage, dans /bios/dosxt ou /roms/dos.",
+  boot_help: "L'image de démarrage, dans /bios/dosxt.",
   dl_core: "Télécharger le core : {file}",
   dl_core_ver: "Télécharger le core : {file} ({ver})",
   core_once: "Une seule fois suffit : il va dans /cores/ sur la carte SD. C'est la dernière version publiée.",

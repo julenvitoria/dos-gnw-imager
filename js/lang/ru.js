@@ -120,7 +120,7 @@ export default {
   boot_hd: "Жёсткого диска с DOS (C:)",
   boot_none: "Ни с чего: игра загружается сама",
   game_drive: "Игра будет на диске {d}",
-  boot_help: "Загрузочный образ, в /bios/dosxt или /roms/dos.",
+  boot_help: "Загрузочный образ, в /bios/dosxt.",
   dl_core: "Скачать ядро: {file}",
   dl_core_ver: "Скачать ядро: {file} ({ver})",
   core_once: "Нужно только один раз: оно кладётся в /cores/ на SD-карте. Это последняя версия.",

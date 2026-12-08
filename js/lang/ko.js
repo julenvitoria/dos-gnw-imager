@@ -123,7 +123,7 @@ export default {
   boot_hd: "DOS가 설치된 하드 디스크 (C:)",
   boot_none: "없음: 게임이 스스로 부팅",
   game_drive: "게임은 {d}에 있습니다",
-  boot_help: "부팅 이미지, /bios/dosxt 또는 /roms/dos에 있습니다.",
+  boot_help: "부팅 이미지, /bios/dosxt에 있습니다.",
   dl_core: "코어 내려받기: {file}",
   dl_core_ver: "코어 내려받기: {file} ({ver})",
   core_once: "한 번만 필요합니다. SD 카드의 /cores/에 넣으세요. 최신 릴리스입니다.",

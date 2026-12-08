@@ -123,7 +123,7 @@ export default {
   boot_hd: "DOS 入りのハードディスク（C:）",
   boot_none: "なし：ゲーム自体が起動",
   game_drive: "ゲームは {d} に入ります",
-  boot_help: "起動イメージ。/bios/dosxt か /roms/dos に置きます。",
+  boot_help: "起動イメージ。/bios/dosxt に置きます。",
   dl_core: "コアをダウンロード：{file}",
   dl_core_ver: "コアをダウンロード：{file}（{ver}）",
   core_once: "一度だけ必要です。SD カードの /cores/ に置きます。最新のリリースです。",

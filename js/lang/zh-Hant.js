@@ -120,7 +120,7 @@ export default {
   boot_hd: "裝有 DOS 的硬碟（C:）",
   boot_none: "無：遊戲自行開機",
   game_drive: "遊戲將位於 {d}",
-  boot_help: "開機映像檔，放在 /bios/dosxt 或 /roms/dos。",
+  boot_help: "開機映像檔，放在 /bios/dosxt。",
   dl_core: "下載核心：{file}",
   dl_core_ver: "下載核心：{file}（{ver}）",
   core_once: "只需下載一次：放在 SD 卡的 /cores/ 中。這是最新發布的版本。",

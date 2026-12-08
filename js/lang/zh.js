@@ -123,7 +123,7 @@ export default {
   boot_hd: "装有 DOS 的硬盘（C:）",
   boot_none: "无：游戏自行启动",
   game_drive: "游戏将位于 {d}",
-  boot_help: "启动镜像，放在 /bios/dosxt 或 /roms/dos。",
+  boot_help: "启动镜像，放在 /bios/dosxt。",
   dl_core: "下载核心：{file}",
   dl_core_ver: "下载核心：{file}（{ver}）",
   core_once: "只需下载一次：放在 SD 卡的 /cores/ 中。这是最新发布的版本。",

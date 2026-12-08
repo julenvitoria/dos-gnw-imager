@@ -120,7 +120,7 @@ export default {
   boot_hd: "Einer Festplatte mit DOS (C:)",
   boot_none: "Nichts: Das Spiel bootet selbst",
   game_drive: "Das Spiel liegt auf {d}",
-  boot_help: "Das Start-Image, in /bios/dosxt oder /roms/dos.",
+  boot_help: "Das Start-Image, in /bios/dosxt.",
   dl_core: "Core herunterladen: {file}",
   dl_core_ver: "Core herunterladen: {file} ({ver})",
   core_once: "Nur einmal nötig: Er kommt nach /cores/ auf der SD-Karte. Es ist die neueste Version.",

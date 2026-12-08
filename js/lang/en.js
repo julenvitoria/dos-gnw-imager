@@ -142,7 +142,7 @@ export default {
   boot_hd: "A hard disk with DOS (C:)",
   boot_none: "None: the game boots by itself",
   game_drive: "The game will be on {d}",
-  boot_help: "The boot image, in /bios/dosxt or /roms/dos.",
+  boot_help: "The boot image, in /bios/dosxt.",
   dl_core: "Download the core: {file}",
   dl_core_ver: "Download the core: {file} ({ver})",
   core_once: "Needed only once: it goes in /cores/ on the SD card. It is the latest release.",
