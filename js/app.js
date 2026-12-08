@@ -473,7 +473,7 @@ for (const el of document.querySelectorAll("#s-game input, #s-game select, #step
 const XTBOOT_KEY = "dos-gnw-imager.xtboot";
 try {
   const saved = JSON.parse(localStorage.getItem(XTBOOT_KEY) || "null");
-  if (saved && ["floppy", "hd", "none"].includes(saved.type)) {
+  if (saved && ["freedos", "floppy", "hd", "none"].includes(saved.type)) {
     $("o-boottype").value = saved.type;
     if (typeof saved.name === "string" && saved.name) $("o-boot").value = saved.name;
   }
@@ -512,7 +512,7 @@ function refresh() {
   $("cfg-preview").textContent = p.cfgText;
   if (state.core === "dosxt") {
     const type = $("o-boottype").value;
-    $("boot-name").hidden = type === "none";
+    $("boot-name").hidden = type === "none" || type === "freedos";
     $("game-drive").textContent = t("game_drive", { d: xtGameDrive(type, p.layout.kind).toUpperCase() });
   }
   const tree = $("sd-tree");
@@ -520,9 +520,13 @@ function refresh() {
   // [prefix, name, kind]: kind "b" = in the download, "m" = yours to add once
   const lines = [["/", ""]];
   if (state.core === "dosxt") {
-    // DosXT: the boot disk (your MS-DOS) in /bios/dosxt, like a BIOS; the .cfg in /data/dos/dosxt
-    lines.push(["├─ bios/", ""], ["│  └─ dosxt/", ""], ["│     └─ ", `${$("o-boot").value || "!BOOT.img"}  (MS-DOS)`, "m"],
-               ["├─ cores/", ""], ["│  └─ ", "dosxt.bin", "m"],
+    // DosXT: the boot disk in /bios/dosxt, like a BIOS (FreeDOS: in the download; your MS-DOS:
+    // yours to add); the .cfg in /data/dos/dosxt
+    const bootType = $("o-boottype").value;
+    const bootLine = bootType === "freedos" ? ["│     └─ ", "!BOOT.img  (FreeDOS)", "b"]
+      : bootType === "none" ? null : ["│     └─ ", `${$("o-boot").value || "!BOOT.img"}  (MS-DOS)`, "m"];
+    if (bootLine) lines.push(["├─ bios/", ""], ["│  └─ dosxt/", ""], bootLine);
+    lines.push(["├─ cores/", ""], ["│  └─ ", "dosxt.bin", "m"],
                ["├─ data/", ""], ["│  └─ dos/", ""], ["│     └─ dosxt/", ""], ["│        └─ ", p.cfgName, "b"]);
   } else {
     const sub = CORES[state.core].cfgDir.split("/")[1];
@@ -607,6 +611,22 @@ function cdFiles(name) {
   return state.cd;
 }
 
+// DosXT's FreeDOS boot floppy (freedos/: made by DosXT's tools/fat12.py freedosdisk from the
+// FreeDOS 1.3 Floppy Edition), with its notice and licence, into /bios/dosxt of the download.
+let freedosCache = null;
+async function freedosFiles() {
+  if (!freedosCache) {
+    freedosCache = Promise.all([["BOOT.img", "!BOOT.img"], ["FREEDOS.TXT", "FREEDOS.TXT"], ["COPYING.txt", "COPYING.txt"]]
+      .map(async ([src, name]) => {
+        const r = await fetch(`freedos/${src}`);
+        if (!r.ok) throw new Error(`freedos/${src}: ${r.status}`);
+        return { path: `bios/dosxt/${name}`, data: new Uint8Array(await r.arrayBuffer()) };
+      }));
+    freedosCache.catch(() => { freedosCache = null; });
+  }
+  return freedosCache;
+}
+
 const cfgBytes = (text) => new TextEncoder().encode(text.replace(/\r?\n/g, "\r\n"));
 $("dl-zip").addEventListener("click", () => withBuild(async ({ image, cfgText }) => {
   const p = state.prep;
@@ -614,6 +634,7 @@ $("dl-zip").addEventListener("click", () => withBuild(async ({ image, cfgText })
   const dir = p.paths.image.slice(0, p.paths.image.lastIndexOf("/") + 1);
   for (const f of state.core === "dosat" ? cdFiles(opts().cd) : [])
     files.push({ path: dir + f.name, data: f.data || new Uint8Array(await f.file.arrayBuffer()) });
+  if (state.core === "dosxt" && opts().bootType === "freedos") files.push(...await freedosFiles());
   save(writeZip(files), `${p.name}-${state.core}.zip`);
 }));
 $("dl-image").addEventListener("click", () => withBuild(({ image }) => save(new Blob([image.bytes]), state.prep.imageName)));

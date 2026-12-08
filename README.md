@@ -13,7 +13,8 @@ also gets the files back out of a disk image.
    (Mario or Zelda console).
 4. Download the `.zip` and unzip it at the root of the SD card: the disk image
    lands in `/roms/dos/` and the `.cfg` in `/cores/dosat/` or `/data/dos/dosxt/`
-   (DosXT's boot disk goes in `/bios/dosxt/`).
+   (DosXT's boot disk goes in `/bios/dosxt/`; with the FreeDOS option, which is
+   free software, the download already brings it).
    The core itself (`dosat.bin` / `dosxt.bin`) is a separate button that
    downloads its latest release: it goes in `/cores/`, once.
 5. Try the game on the console. The `.cfg` is a starting point: every game is
