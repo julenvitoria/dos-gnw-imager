@@ -61,7 +61,7 @@ export function cleanName(s) {
 
 export const CORES = {
   dosat: {
-    ext: "dsk", cfgDir: "cores/dosat", romDir: "roms/dos",
+    ext: "dsk", cfgDir: "data/dos/dosat", romDir: "roms/dos",
     // DosAT defaults (README): d-pad arrows, A Space, B Enter, TIME Esc, START Y, SELECT N.
     buttons: ["up", "down", "left", "right", "a", "b", "time", "start", "select"],
     defaults: { up: "up", down: "down", left: "left", right: "right", a: "space", b: "enter",
@@ -209,7 +209,7 @@ function gamepadLines(core, opts) {
 }
 
 function dosatCfg(name, opts, runLines) {
-  const L = HEADER(`/cores/dosat/${name}.cfg`);
+  const L = HEADER(`/data/dos/dosat/${name}.cfg`);
   L.push("[cpu]", `cycles = ${opts.cycles || "max"}`, "");
   L.push("[dos]", `xms = ${opts.xms === false ? "false" : "true"}`, `ems = ${opts.ems ? "true" : "false"}`, "");
   if (opts.cd) L.push("[cd]", `image = ${opts.cd}`, "");

@@ -529,8 +529,9 @@ function refresh() {
     lines.push(["├─ cores/", ""], ["│  └─ ", "dosxt.bin", "m"],
                ["├─ data/", ""], ["│  └─ dos/", ""], ["│     └─ dosxt/", ""], ["│        └─ ", p.cfgName, "b"]);
   } else {
-    const sub = CORES[state.core].cfgDir.split("/")[1];
-    lines.push(["├─ cores/", ""], ["│  ├─ ", `${state.core}.bin`, "m"], [`│  └─ ${sub}/`, ""], ["│     └─ ", p.cfgName, "b"]);
+    // DosAT: the .cfg in /data/dos/dosat
+    lines.push(["├─ cores/", ""], ["│  └─ ", "dosat.bin", "m"],
+               ["├─ data/", ""], ["│  └─ dos/", ""], ["│     └─ dosat/", ""], ["│        └─ ", p.cfgName, "b"]);
   }
   lines.push(["└─ roms/", ""], ["   └─ dos/", ""]);
   // The CD image goes beside the disk: in the download when it came with the
